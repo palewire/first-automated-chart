@@ -1,8 +1,8 @@
 {
-	"name": "Python 3",
-	"image": "mcr.microsoft.com/devcontainers/python:0-3.11",
+	"name": "First Automated Chart",
+	"image": "mcr.microsoft.com/devcontainers/python:3.13",
 	"features": {
-		"ghcr.io/devcontainers-contrib/features/pipenv:2": {}
+		"ghcr.io/astral-sh/uv:1": {}
 	},
-	"postCreateCommand": "pipenv sync --dev"
+	"postCreateCommand": "uv sync --all-groups --locked"
 }
