@@ -22,7 +22,7 @@ dependencies = [
     "sphinx-rtd-theme",
     "sphinxcontrib-mermaid",
     "myst-parser",
-    "sphinx-palewire-theme>=0.1.10",
+    "sphinx-palewire-theme>=0.2.0",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -31,19 +31,87 @@ classifiers = [
 
 [dependency-groups]
 dev = [
-    "twine",
-    "setuptools-scm",
+    "click",
     "pre-commit",
-    "mypy",
-    "types-requests",
-    "typing-extensions",
-    "flake8",
-    "flake8-bugbear",
-    "flake8-docstrings",
-    "flake8-simplify",
-    "pep8-naming",
+    "pytest",
+    "pytest-timeout",
+    "ruff",
+    "setuptools-scm",
     "tomli",
+    "ty",
+    "twine",
+    "typing-extensions",
+    "zizmor",
 ]
 
 [tool.setuptools]
 packages = []
+
+[tool.ruff]
+target-version = "py313"
+# The tutorial text and the notebook are what students follow, so the style
+# checks leave them exactly as written.
+extend-exclude = ["docs/index.md", "README.md", "_notebooks"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "F",    # pyflakes
+    "B",    # flake8-bugbear
+    "W",    # pycodestyle warnings
+    "I",    # isort - import sorting
+    "UP",   # pyupgrade - modern Python idioms
+    "S",    # flake8-bandit - security issues
+    "SIM",  # flake8-simplify
+    "PTH",  # flake8-use-pathlib
+    "RUF",  # ruff-specific rules
+    "D",    # pydocstyle - docstring style
+]
+ignore = [
+    "E501",    # Line length
+    "S101",    # Allow assert
+    "S404",    # Allow subprocess
+    "SIM108",  # Don't force ternary expressions
+    "RUF005",  # Allow for adding lists
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    "D",       # Docstrings
+    "S105",    # Possible hardcoded password
+    "S108",    # Temp directory
+]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.pytest.ini_options]
+addopts = ["--strict-config", "--strict-markers"]
+testpaths = ["tests"]
+python_files = "test_*.py"
+timeout = 60
+xfail_strict = true
+markers = [
+    "unit: Unit tests",
+    "component: Component tests",
+    "integration: Integration tests",
+    "e2e: End-to-end tests",
+]
+
+[tool.ty.environment]
+python-version = "3.13"
+
+[tool.ty.src]
+# The only Python file is the Sphinx settings file.
+include = ["docs", "scripts", "tests"]
+exclude = [".venv/**", ".github/**", "**/__pycache__"]
+
+[tool.ty.rules]
+invalid-argument-type = "error"
+invalid-assignment = "error"
+missing-attribute = "error"
+possibly-missing-attribute = "error"
+unused-ignore-comment = "error"

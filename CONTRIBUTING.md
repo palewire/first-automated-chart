@@ -17,16 +17,17 @@ cd first-automated-chart
 Install the dependencies using uv:
 
 ```bash
-uv sync --all-groups
+make bootstrap
 ```
 
 To start a test server the previews the site, use the following commands
 
 ```bash
-cd docs
-uv run make livehtml
+make serve
 ```
 
 Once it starts, visit [localhost:8000](http://localhost:8000) in your browser. Edits made in the `docs/` folder will appear soon after being pushed to GitHub.
 
 You should commit your changes to a branch and then submit a pull request to the source repository. You can learn how in the class ["First Pull Request"](https://palewi.re/docs/first-pull-request/index.html)
+
+Before you open a pull request, run `make verify`. It runs the lint, type and workflow checks, the tests and a strict documentation build.
