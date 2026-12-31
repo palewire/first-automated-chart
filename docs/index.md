@@ -17,12 +17,12 @@ If you've brave enough to give the Python programming language a try, you are qu
 
 * [What is an API?](#what-is-an-api)
 * [Create a Datawrapper API key](#create-a-datawrapper-api-key)
-* [Get started with a Jupyter notebook](#getting-started-with-a-jupyter-notebook)
+* [Get started with a Jupyter notebook](#get-started-with-a-jupyter-notebook)
 * [Connect to the Datawrapper API](#connect-to-the-datawrapper-api)
 * [Import data](#import-data)
 * [Create one chart](#create-one-chart)
 * [Create many charts](#create-many-charts)
-* [Create a scheduled chart](#create-a-scheduled-chart)
+* [Create a chart that runs on a schedule](#create-a-chart-that-runs-on-a-schedule)
 
 ## What is an API?
 
@@ -138,7 +138,7 @@ Once the library is installed and the token is available, you should import the 
 import datawrapper as dw
 ```
 
-Verify that your connection is working by having the `dw` object ask the API for information about your account.
+Verify that your connection is working by having the library ask the API for information about your account.
 
 ```python
 dw.Datawrapper().get_my_account()
@@ -244,15 +244,11 @@ Before we can pass our data into Datawrapper, we need to reshape it into a panda
 totals_by_year = df.year.value_counts().sort_index().reset_index()
 ```
 
-That should output a tidy table that's ready for the API. The only other things you need to make a basic chart are a headline and a chart type. You can write whatever headline you like, but every chart type has a strict code name that you can find in the [Datawrapper documentation](https://developer.datawrapper.de/docs/chart-types).
+That should output a tidy table that's ready for the API. The only other things you need to make a basic chart are a headline and a chart type. You can write whatever headline you like. For the chart type, the library has a Python class for each kind of chart, map and table it can make, such as `BarChart`, `LineChart` and `ChoroplethMap`. You can see what they look like, and the code that makes them, in [the library's gallery](https://datawrapper.readthedocs.io/en/latest/gallery/index.html).
 
-[![](_static/datawrapper-chart-types.png)](https://developer.datawrapper.de/docs/chart-types)
+In this case, the data seems well suited for a column chart, with one vertical bar for each year's arrest total. The class for that is `ColumnChart`.
 
-In this case, the data seems well suited for a column chart, with one vertical bar for each year's arrest total. The documentation tells us that the code for that is "column-chart."
-
-Connecting to the API and creating your first chart is as simple as passing our three required inputs — a headline, a chart type and a DataFrame — into the `create_chart` method of the `dw` object.
-
-That can be done with the following code. While it's not required, we'll save the result as a variable named `chart` so that we can reuse what it returns.
+Setting up your first chart is as simple as passing a headline and a DataFrame into the `ColumnChart` class. We'll save the result as a variable named `chart` so that we can reuse it.
 
 ```python
 chart = dw.ColumnChart(
@@ -261,13 +257,25 @@ chart = dw.ColumnChart(
 )
 ```
 
+Nothing has been sent to Datawrapper yet. Before you do that, you can ask the library to look for likely mistakes, such as a column name that isn't in your data.
+
+```python
+chart.check()
+```
+
+An empty list means it didn't find any.
+
+```python
+[]
+```
+
 Then you can create the chart by running the `create` method on the `chart` object.
 
 ```python
 chart.create()
 ```
 
-If the cell runs without error, a new chart is born. You can see it by visiting [https://app.datawrapper.de/](https://https://app.datawrapper.de/) in your browser.
+If the cell runs without error, a new chart is born. You can see it by visiting [https://app.datawrapper.de/](https://app.datawrapper.de/) in your browser.
 
 ![A new chart on the datawrapper dashboard](_static/first-chart.png)
 
@@ -292,7 +300,7 @@ chart.display()
 
 ### Set the chart description
 
-A common practice in journalism is to provide a citation for the source data behind a chart. This can be done manually in the "Describe" tab of the Datawrapper interface. You can also do it using the `update_description` method of the `dw` object. Here we'll set the source name, source URL and byline.
+A common practice in journalism is to provide a citation for the source data behind a chart. This can be done manually in the "Describe" tab of the Datawrapper interface. You can also do it by setting attributes of the `chart` object and then running its `update` method, which saves your changes to Datawrapper. Here we'll set the source name, source URL and byline.
 
 ```python
 chart.source_name = "OpenBaltimore"
@@ -307,7 +315,7 @@ Run that cell and republish your chart.
 chart.publish()
 ```
 
-You can see the changes by, again, asking the `dw` object to display the chart's embed. Take a look at the bottom line of the chart to see the citation.
+You can see the changes by, again, asking the `chart` object to display its embed. Take a look at the bottom line of the chart to see the citation.
 
 ```python
 chart.display()
@@ -318,10 +326,10 @@ chart.display()
 
 ### Style the chart
 
-You can do much more than that by using Python to configure the chart's metadata. There are literally dozens of different ways to customize axis labels, annotations, colors, legends, lines, bars and other features.
+You can do much more than that by using Python to configure the chart's settings. There are literally dozens of different ways to customize axis labels, annotations, colors, legends, lines, bars and other features.
 
 ```{note}
-You can find a list of many of the available options in the [Datawrapper documentation](https://developer.datawrapper.de/docs/chart-properties).
+You can find every option for a column chart in [the library's documentation](https://datawrapper.readthedocs.io/en/latest/user-guide/charts/column-charts.html), which has a page like it for each type of chart. If you misspell the name of an option, the library will raise an error that suggests the right one.
 ```
 
 A simple example is to change the color of the bars. That can be done by setting the `base_color` attribute of the `chart` object.
@@ -352,6 +360,33 @@ chart.display()
 
 <iframe title="Baltimore Arrests" aria-label="Column Chart" id="datawrapper-chart-0Gjt5" src="https://datawrapper.dwcdn.net/0Gjt5/2/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="400" data-external="1"></iframe><script type="text/javascript">!function(){"use strict";window.addEventListener("message",(function(a){if(void 0!==a.data["datawrapper-height"]){var e=document.querySelectorAll("iframe");for(var t in a.data["datawrapper-height"])for(var r=0;r<e.length;r++)if(e[r].contentWindow===a.source){var i=a.data["datawrapper-height"][t]+"px";e[r].style.height=i}}}))}();
 </script>
+
+### Highlight one column
+
+You can take it a step further and pick out a single column with its own color. Let's highlight 2010, the year with the most arrests, by setting the `color_category` attribute. It takes a dictionary that matches a label on the chart to a color. The rest of the columns will keep the base color.
+
+```python
+chart.color_category = {"2010": "#8e4e0a"}  # A darker shade of our accent color
+```
+
+```{note}
+Put the year in quotes. Datawrapper treats the labels below the columns as text, even when they look like numbers.
+```
+
+Update and publish the chart once more.
+
+```python
+chart.update()
+chart.publish()
+```
+
+Then display it.
+
+```python
+chart.display()
+```
+
+The column for 2010 should now be darker than the rest. This is a handy way to draw a reader's eye to the number your story is about.
 
 ## Create many charts
 
@@ -392,14 +427,14 @@ While there are numerous ways to accomplish this task, in this example we'll wri
 Here's a function that does exactly that. We don't have enough time to walk through every step of it, but if you look closely you can see that it's very similar to the code we used to create the first chart. You should copy and paste it into a new cell in your notebook.
 
 ```python
-def create_chart(district: str) -> str:
+def create_chart(district: str):
     """Create a Datawrapper column chart of arrests by year in a Baltimore police district.
     
     Args:
         district: The name of the district to chart.
 
     Returns:
-        The chart's embed code.
+        The published chart, ready to display in a notebook.
     """
     # Filter the dataframe to the provided district
     district_df = df[df.District == district]
@@ -425,7 +460,7 @@ def create_chart(district: str) -> str:
     # Publish the chart
     chart.publish()
 
-    # Return the chart's embed code
+    # Return the chart so the notebook can display it
     return chart.display()
 ```
 
@@ -477,7 +512,7 @@ from IPython.display import display
 display(*chart_list)
 ```
 
-Not bad, right? You've just created a dozen charts in a few seconds. You could do the same with an unlimited number of charts, as long as you have the data to supply the API.
+Not bad, right? You've just created nine charts in a few seconds. You could do the same with an unlimited number of charts, as long as you have the data to supply the API.
 
 ## Create a chart that runs on a schedule
 
@@ -527,7 +562,7 @@ top_charges_df = (
 )
 ```
 
-Pass that into the `create_chart` method of the `dw` object, just as we did before. This time we'll use the "d3-bars" chart type, which is a nice way to visualize a ranked list of items.
+Pass that into a chart class, just as we did before. This time we'll use `BarChart`, which is a nice way to visualize a ranked list of items.
 
 ```python
 chart = dw.BarChart(
@@ -568,4 +603,4 @@ There are numerous ways you could run such a script according to a schedule, a t
 
 ## About this class
 
-This guide was prepared by [Ben Welsh](https://palewi.re/who-is-ben-welsh/) and [Sergio Sanchez Zavala](https://github.com/chekos) for [a training session](https://schedules.ire.org/nicar-2024/index.html#2110) at the National Institute for Computer-Assisted Reporting’s 2024 conference in Baltimore. It was updated in October 2025 to reflect version 2.0 of the `datawrapper` library. Some of the copy was written with the assistance of GitHub's Copilot, an AI-powered text generator. The materials are available as free and open source on [GitHub](https://github.com/palewire/first-automated-chart).
+This guide was prepared by [Ben Welsh](https://palewi.re/who-is-ben-welsh/) and [Sergio Sanchez Zavala](https://github.com/chekos) for [a training session](https://schedules.ire.org/nicar-2024/index.html#2110) at the National Institute for Computer-Assisted Reporting’s 2024 conference in Baltimore. It was updated in December 2026 to reflect version 3.0 of the `datawrapper` library. The example that highlights one column was contributed by [Chris Keller](https://github.com/chrislkeller). Some of the copy was written with the assistance of GitHub's Copilot, an AI-powered text generator. The materials are available as free and open source on [GitHub](https://github.com/palewire/first-automated-chart).
