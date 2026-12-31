@@ -119,13 +119,11 @@ From here on out, you should follow along by running the examples in your notebo
 The `datawrapper` library, created by one of the authors of this class, is a tool that allows you to interact with the Datawrapper API using Python. It is available for free on the [Python Package Index](https://pypi.org/project/datawrapper/), a repository of open-source software. You should install it with this command in the first cell.
 
 ```
-!pip install "datawrapper>=3"
+!pip install datawrapper
 ```
 
 ```{note}
-This class uses version 3 of the library, which needs Python 3.11 or newer. The current version of JupyterLab Desktop comes with a Python that works. If you installed `datawrapper` before, the command above will update it. Restart your notebook afterward.
-
-If you're not in a Jupyter notebook, you can install `datawrapper` using `pip`, `uv` or another Python packaging tool.
+If you're not in a Jupyter notebook, you can install `datawrapper` using `pip`, `pipenv` or another Python packaging tool.
 ```
 
 The key first step is to authenticate with the Datawrapper API using the token you created earlier. You should add the token to your environment by adding DATAWRAPPER_ACCESS_TOKEN as an environment variable. In JupyterLab, you can do this by using the magic command `%env` like so:
